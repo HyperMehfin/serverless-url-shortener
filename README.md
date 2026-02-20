@@ -6,7 +6,7 @@ This project is a cloud-based URL shortening service (similar to Bit.ly) built e
 
 \## Tech Stack
 
-For a cloud project, it is important to clearly list the languages and tools used to build the application.
+
 
 \* \*\*Backend Compute:\*\* AWS Lambda (Python 3.12)
 
@@ -53,4 +53,5 @@ To make it easy for others to test your application, always include the commands
 \## Author
 
 \* Mehfin
+
 
