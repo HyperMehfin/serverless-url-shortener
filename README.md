@@ -1,4 +1,4 @@
-\## Project Description
+
 
 This project is a cloud-based URL shortening service (similar to Bit.ly) built entirely on a serverless architecture. It allows users to input long, cumbersome web addresses and generates a unique, condensed short ID. When the short link is accessed, the system instantly queries the database and routes the user to the original destination via an HTTP 301 redirect. 
 
@@ -53,6 +53,7 @@ This project is a cloud-based URL shortening service (similar to Bit.ly) built e
 \## Author
 
 \* Mehfin
+
 
 
 
