@@ -36,7 +36,7 @@ This project is a cloud-based URL shortening service (similar to Bit.ly) built e
 
 \## How to Run the Project
 
-To make it easy for others to test your application, always include the commands or steps required to run the project.
+
 
 1\. Clone this repository to your local machine using `git clone`.
 
@@ -53,5 +53,6 @@ To make it easy for others to test your application, always include the commands
 \## Author
 
 \* Mehfin
+
 
 
