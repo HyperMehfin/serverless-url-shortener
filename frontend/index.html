@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serverless URL Shortener</title>
+    <style>
+        /* Modern, clean CSS styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        input[type="url"] {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 95%; /* Adjusting for padding */
+        }
+        button {
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .result-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none; /* Hidden by default */
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        a {
+            color: #0056b3;
+            font-weight: bold;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>URL Shortener</h1>
+        <p>Enter a long URL below to create a short link.</p>
+        
+        <div class="input-group">
+            <input type="url" id="longUrlInput" placeholder="https://example.com/very/long/link" required>
+            <button id="shortenBtn" onclick="shortenUrl()">Shorten URL</button>
+        </div>
+
+        <div id="resultArea" class="result-area">
+            </div>
+    </div>
+
+    <script>
+        // --- IMPORTANT: REPLACE THIS WITH YOUR ACTUAL AWS API GATEWAY URL ---
+        // Example: "https://xyz123.execute-api.us-east-1.amazonaws.com/prod"
+        const API_BASE_URL = "YOUR_API_GATEWAY_INVOKE_URL_HERE"; 
+
+        async function shortenUrl() {
+            const longUrl = document.getElementById('longUrlInput').value;
+            const resultArea = document.getElementById('resultArea');
+            const shortenBtn = document.getElementById('shortenBtn');
+
+            // Basic validation
+            if (!longUrl) {
+                showResult('Please enter a valid URL.', 'error');
+                return;
+            }
+
+            // Update UI to show it's loading
+            shortenBtn.innerText = 'Shortening...';
+            shortenBtn.disabled = true;
+            resultArea.style.display = 'none';
+            resultArea.className = 'result-area';
+
+            try {
+                // Send the POST request to your AWS API Gateway
+                const response = await fetch(`${API_BASE_URL}/shorten`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ long_url: longUrl })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Construct the final clickable short URL
+                    const shortLink = `${API_BASE_URL}/${data.short_id}`;
+                    showResult(`Success! Your short link is:<br><br><a href="${shortLink}" target="_blank">${shortLink}</a>`, 'success');
+                    document.getElementById('longUrlInput').value = ''; // Clear the input
+                } else {
+                    // Handle errors from the backend
+                    showResult(`Error: ${data.error || 'Something went wrong'}`, 'error');
+                }
+            } catch (error) {
+                // Handle network errors
+                showResult(`Network Error: Make sure your API Gateway URL is correct and CORS is enabled.`, 'error');
+                console.error(error);
+            } finally {
+                // Reset the button
+                shortenBtn.innerText = 'Shorten URL';
+                shortenBtn.disabled = false;
+            }
+        }
+
+        // Helper function to display messages on the screen
+        function showResult(message, type) {
+        const resultArea = document.getElementById('resultArea');
+        resultArea.innerHTML = message;
+        resultArea.className = `result-area ${type}`;
+        resultArea.style.display = 'block'; // <--- ADD THIS EXACT LINE
+        }
+    </script>
+</body>
+</html>
